@@ -1,0 +1,6 @@
+{
+  "name": "Cambridge Academy",
+  "description": "Пидоракунии таълим барои марказҳои забономӯзӣ",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,502 @@
+{
+  "entities": {
+    "Center": {
+      "title": "Center",
+      "description": "An educational center tenant in the Hamkor platform.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "courses": { "type": "array", "description": "List of courses offered by the center." },
+        "isActive": { "type": "boolean" },
+        "adminEmail": { "type": "string", "maxLength": 150 },
+        "logoUrl": { "type": "string", "maxLength": 300000 },
+        "plan": { "type": "string", "enum": ["trial", "basic", "pro", "enterprise"] },
+        "previousPlan": { "type": "string", "enum": ["trial", "basic", "pro", "enterprise"] },
+        "subscriptionStatus": { "type": "string", "enum": ["trial", "active", "expiring", "expired", "unpaid", "cancelled", "blocked"] },
+        "subscriptionExpiresAt": { "type": "string", "format": "date-time" },
+        "trialEndsAt": { "type": "string", "format": "date-time" },
+        "monthlyPrice": { "type": "number" },
+        "paymentStatus": { "type": "string", "enum": ["paid", "pending", "overdue", "trial"] },
+        "lastActivityAt": { "type": "string", "format": "date-time" },
+        "blockedReason": { "type": "string", "maxLength": 300 },
+        "archived": { "type": "boolean" },
+        "storageMode": { "type": "string", "enum": ["shared", "dedicated"] },
+        "dedicatedConfig": { "type": "object" },
+        "hasDedicatedSecrets": { "type": "boolean" },
+        "activationStatus": { "type": "string", "enum": ["pending", "active"] },
+        "activationCodeHash": { "type": "string", "maxLength": 128 },
+        "activationCodeSalt": { "type": "string", "maxLength": 128 },
+        "activationUnlockDigest": { "type": "string", "maxLength": 128 },
+        "activationProof": { "type": "string", "maxLength": 256 },
+        "activatedAt": { "type": "string", "format": "date-time" },
+        "activationAttempts": { "type": "number" },
+        "activationLockedUntil": { "type": "number" },
+        "activationExpiresAt": { "type": "string", "format": "date-time" },
+        "deletedAt": { "type": "string", "format": "date-time" },
+        "deletedBy": { "type": "string", "maxLength": 128 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "courses", "isActive", "createdBy", "createdAt", "updatedAt"]
+    },
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Authenticated user role and center assignment.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 150 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "role": { "type": "string", "enum": ["super_admin", "admin", "teacher", "student"] },
+        "centerId": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "isActive": { "type": "boolean" },
+        "mustChangePassword": { "type": "boolean" },
+        "passwordHash": { "type": "string", "maxLength": 256 },
+        "language": { "type": "string", "enum": ["tj", "ru", "en"] },
+        "mfaEnabled": { "type": "boolean" },
+        "linkedRecordId": { "type": "string", "maxLength": 128 },
+        "inviteCode": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "fullName", "role", "centerId", "isActive", "mustChangePassword", "createdAt", "updatedAt"]
+    },
+    "Teacher": {
+      "title": "Teacher",
+      "description": "Teacher profile belonging to a specific center.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "centerId": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 150 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "courses": { "type": "array" },
+        "isActive": { "type": "boolean" },
+        "archived": { "type": "boolean" },
+        "deletedAt": { "type": "string", "format": "date-time" },
+        "deletedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "centerId", "uid", "fullName", "email", "phone", "courses", "isActive", "createdAt", "updatedAt"]
+    },
+    "Group": {
+      "title": "Group",
+      "description": "Study group linked to a course and a teacher within a center.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "centerId": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "course": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "teacherId": { "type": "string", "minLength": 2, "maxLength": 128 },
+        "teacherUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "teacherName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "schedule": { "type": "string", "maxLength": 100 },
+        "isActive": { "type": "boolean" },
+        "archived": { "type": "boolean" },
+        "deletedAt": { "type": "string", "format": "date-time" },
+        "deletedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "centerId", "name", "course", "teacherId", "teacherUid", "teacherName", "schedule", "isActive", "createdAt", "updatedAt"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Student profile enrolled in a group within a center.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "centerId": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 150 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "groupId": { "type": "string", "minLength": 2, "maxLength": 128 },
+        "groupName": { "type": "string", "maxLength": 120 },
+        "course": { "type": "string", "maxLength": 60 },
+        "teacherUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "isActive": { "type": "boolean" },
+        "archived": { "type": "boolean" },
+        "deletedAt": { "type": "string", "format": "date-time" },
+        "deletedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "centerId", "uid", "fullName", "email", "phone", "groupId", "groupName", "course", "teacherUid", "isActive", "createdAt", "updatedAt"]
+    },
+    "JournalEntry": {
+      "title": "JournalEntry",
+      "description": "Legacy daily attendance and grade entry for a student in a group.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "centerId": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "groupId": { "type": "string", "minLength": 2, "maxLength": 128 },
+        "teacherUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentId": { "type": "string", "minLength": 2, "maxLength": 128 },
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "maxLength": 10 },
+        "attendance": { "type": "string", "enum": ["present", "absent", "late"] },
+        "grade": { "type": "number" },
+        "note": { "type": "string", "maxLength": 300 },
+        "archived": { "type": "boolean" },
+        "deletedAt": { "type": "string", "format": "date-time" },
+        "deletedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "centerId", "groupId", "teacherUid", "studentId", "studentUid", "studentName", "date", "attendance", "createdAt", "updatedAt"]
+    },
+    "WeeklyTest": {
+      "title": "WeeklyTest",
+      "description": "Weekly test metadata and questions without correct answers.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "centerId": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "course": { "type": "string", "maxLength": 60 },
+        "groupId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 400 },
+        "durationMinutes": { "type": "number" },
+        "teacherUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "teacherName": { "type": "string", "maxLength": 120 },
+        "isPublished": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["draft", "published", "unpublished"] },
+        "publishedAt": { "type": "string", "format": "date-time" },
+        "dueDate": { "type": "string", "maxLength": 32 },
+        "questions": { "type": "array" },
+        "archived": { "type": "boolean" },
+        "deletedAt": { "type": "string", "format": "date-time" },
+        "deletedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "centerId", "course", "groupId", "title", "durationMinutes", "teacherUid", "teacherName", "isPublished", "questions", "createdAt", "updatedAt"]
+    },
+    "TestAnswerKey": {
+      "title": "TestAnswerKey",
+      "description": "Protected correct answers for a test, strictly inaccessible to students.",
+      "type": "object",
+      "properties": {
+        "testId": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "centerId": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "teacherUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "answers": { "type": "array" },
+        "archived": { "type": "boolean" },
+        "deletedAt": { "type": "string", "format": "date-time" },
+        "deletedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["testId", "centerId", "teacherUid", "answers", "createdAt", "updatedAt"]
+    },
+    "TestSubmission": {
+      "title": "TestSubmission",
+      "description": "Single-attempt student submission and server-graded record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "centerId": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "testId": { "type": "string", "minLength": 2, "maxLength": 128 },
+        "testTitle": { "type": "string", "maxLength": 160 },
+        "course": { "type": "string", "maxLength": 60 },
+        "groupId": { "type": "string", "maxLength": 128 },
+        "studentId": { "type": "string", "minLength": 2, "maxLength": 128 },
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "teacherUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "answers": { "type": "array" },
+        "autoScore": { "type": "number" },
+        "manualScore": { "type": "number" },
+        "totalScore": { "type": "number" },
+        "maxScore": { "type": "number" },
+        "percentage": { "type": "number" },
+        "timeSpentSeconds": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending_review", "graded"] },
+        "archived": { "type": "boolean" },
+        "deletedAt": { "type": "string", "format": "date-time" },
+        "deletedBy": { "type": "string", "maxLength": 128 },
+        "submittedAt": { "type": "string", "format": "date-time" },
+        "gradedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "centerId", "testId", "testTitle", "course", "groupId", "studentId", "studentUid", "studentName", "teacherUid", "answers", "autoScore", "manualScore", "totalScore", "maxScore", "percentage", "status", "submittedAt"]
+    },
+    "Attendance": {
+      "title": "Attendance",
+      "description": "Single lesson attendance record per student and date ({groupId}_{studentId}_{date}).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "centerId": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "groupId": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "maxLength": 10 },
+        "status": { "type": "string", "enum": ["present", "absent", "late"] },
+        "teacherId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "archived": { "type": "boolean" },
+        "deletedAt": { "type": "string", "format": "date-time" },
+        "deletedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "centerId", "groupId", "studentId", "studentUid", "studentName", "date", "status", "teacherId", "createdAt", "updatedAt"]
+    },
+    "Grade": {
+      "title": "Grade",
+      "description": "Single lesson grade record per student and date ({groupId}_{studentId}_{date}).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "centerId": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "groupId": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "maxLength": 10 },
+        "score": { "type": "number" },
+        "comment": { "type": "string", "maxLength": 300 },
+        "teacherId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "archived": { "type": "boolean" },
+        "deletedAt": { "type": "string", "format": "date-time" },
+        "deletedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "centerId", "groupId", "studentId", "studentUid", "studentName", "date", "score", "comment", "teacherId", "createdAt", "updatedAt"]
+    },
+    "AuthInvite": {
+      "title": "AuthInvite",
+      "description": "One-time center/role link invite for pre-created Firebase Auth accounts.",
+      "type": "object",
+      "properties": {
+        "inviteCode": { "type": "string", "minLength": 8, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "centerId": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "centerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["admin", "teacher", "student"] },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "targetEmail": { "type": "string", "minLength": 3, "maxLength": 150 },
+        "linkedRecordId": { "type": "string", "maxLength": 128 },
+        "used": { "type": "boolean" },
+        "claimedByUid": { "type": "string", "maxLength": 128 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["inviteCode", "centerId", "centerName", "role", "fullName", "targetEmail", "used", "createdBy", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable audit trail of create, archive, restore, permanent delete, and credential reset actions.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "centerId": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "actorRole": { "type": "string", "enum": ["super_admin", "admin", "teacher", "student"] },
+        "action": { "type": "string", "enum": ["archive", "restore", "delete", "create_user", "reset_password", "change_password", "create_center", "toggle_center", "activate_center", "regenerate_activation_code", "connect_dedicated_db", "change_plan", "extend_subscription", "send_notification", "block_center", "unblock_center", "super_ai_action"] },
+        "entityType": { "type": "string", "enum": ["center", "student", "teacher", "group", "test", "question", "journal", "user", "subscription", "notification", "report"] },
+        "entityId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "entityName": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "details": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "centerId", "actorUid", "actorName", "actorRole", "action", "entityType", "entityId", "entityName", "createdAt"]
+    },
+    "LoginLockout": {
+      "title": "LoginLockout",
+      "description": "Server-only failed sign-in attempt tracker and temporary lockout window.",
+      "type": "object",
+      "properties": {
+        "emailHash": { "type": "string", "minLength": 16, "maxLength": 128 },
+        "failedAttempts": { "type": "number" },
+        "lockedUntil": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["emailHash", "failedAttempts", "updatedAt"]
+    },
+    "SubscriptionPayment": {
+      "title": "SubscriptionPayment",
+      "description": "Platform subscription invoice or realized payment record managed exclusively by super_admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "centerId": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "centerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "plan": { "type": "string", "enum": ["trial", "basic", "pro", "enterprise"] },
+        "previousPlan": { "type": "string", "enum": ["trial", "basic", "pro", "enterprise"] },
+        "amount": { "type": "number" },
+        "currency": { "type": "string", "minLength": 1, "maxLength": 12 },
+        "status": { "type": "string", "enum": ["paid", "pending", "overdue", "refunded"] },
+        "kind": { "type": "string", "enum": ["payment", "invoice", "renewal", "upgrade"] },
+        "paidAt": { "type": "string", "format": "date-time" },
+        "dueDate": { "type": "string", "format": "date-time" },
+        "note": { "type": "string", "maxLength": 400 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "centerId", "centerName", "plan", "amount", "currency", "status", "kind", "createdBy", "createdAt", "updatedAt"]
+    },
+    "CenterNotification": {
+      "title": "CenterNotification",
+      "description": "Platform notifications sent by super_admin to specific center admins.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "centerId": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "centerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "severity": { "type": "string", "enum": ["info", "warning", "critical"] },
+        "readByAdmin": { "type": "boolean" },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdByName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "centerId", "centerName", "title", "message", "severity", "readByAdmin", "createdByUid", "createdByName", "createdAt", "updatedAt"]
+    },
+    "SuperAiSession": {
+      "title": "SuperAiSession",
+      "description": "Persistent conversation session owned by a super_admin user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "language": { "type": "string", "enum": ["tj", "ru", "en"] },
+        "messageCount": { "type": "number" },
+        "lastMessagePreview": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "title", "language", "messageCount", "lastMessagePreview", "createdAt", "updatedAt"]
+    },
+    "SuperAiMessage": {
+      "title": "SuperAiMessage",
+      "description": "Individual message inside a SuperAiSession.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sessionId": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "role": { "type": "string", "enum": ["user", "assistant"] },
+        "content": { "type": "string", "maxLength": 12000 },
+        "payload": { "type": "object" },
+        "actionStatus": { "type": "string", "enum": ["none", "pending", "confirmed", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "sessionId", "ownerUid", "role", "content", "createdAt"]
+    },
+    "SuperAiActionLog": {
+      "title": "SuperAiActionLog",
+      "description": "Immutable log of confirmed or cancelled administrative actions prepared by Super Admin AI.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sessionId": { "type": "string", "maxLength": 128 },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "centerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "centerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "actionType": { "type": "string", "enum": ["change_plan", "extend_subscription", "change_status", "create_notification", "block_center", "unblock_center", "export_report"] },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "beforeSummary": { "type": "string", "maxLength": 500 },
+        "afterSummary": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["confirmed", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "actorUid", "actorName", "centerId", "centerName", "actionType", "summary", "beforeSummary", "afterSummary", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/centers/{centerId}": {
+      "schema": { "$ref": "#/entities/Center" },
+      "description": "Educational centers managed by super_admin."
+    },
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "User RBAC role and center membership documents."
+    },
+    "/auth_invites/{inviteCode}": {
+      "schema": { "$ref": "#/entities/AuthInvite" },
+      "description": "One-time invite codes linking existing Firebase Auth accounts to a center and role."
+    },
+    "/teachers/{teacherId}": {
+      "schema": { "$ref": "#/entities/Teacher" },
+      "description": "Center-scoped teacher profiles."
+    },
+    "/groups/{groupId}": {
+      "schema": { "$ref": "#/entities/Group" },
+      "description": "Center-scoped study groups linked to courses and teachers."
+    },
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Center-scoped student enrollments."
+    },
+    "/journal_entries/{entryId}": {
+      "schema": { "$ref": "#/entities/JournalEntry" },
+      "description": "Legacy journal entries."
+    },
+    "/attendance/{attendanceId}": {
+      "schema": { "$ref": "#/entities/Attendance" },
+      "description": "Electronic journal attendance records keyed by {groupId}_{studentId}_{date}."
+    },
+    "/grades/{gradeId}": {
+      "schema": { "$ref": "#/entities/Grade" },
+      "description": "Electronic journal grade records keyed by {groupId}_{studentId}_{date}."
+    },
+    "/tests/{testId}": {
+      "schema": { "$ref": "#/entities/WeeklyTest" },
+      "description": "Weekly tests containing questions without correct answers."
+    },
+    "/test_answer_keys/{testId}": {
+      "schema": { "$ref": "#/entities/TestAnswerKey" },
+      "description": "Protected correct answers strictly inaccessible to students."
+    },
+    "/test_submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/TestSubmission" },
+      "description": "Single-attempt student test submissions graded server-side."
+    },
+    "/auditLog/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Append-only center and super_admin audit trail."
+    },
+    "/login_lockouts/{emailHash}": {
+      "schema": { "$ref": "#/entities/LoginLockout" },
+      "description": "Server-managed login lockout state; client reads and writes denied."
+    },
+    "/subscription_payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/SubscriptionPayment" },
+      "description": "Platform billing payments and invoices accessible strictly by super_admin."
+    },
+    "/center_notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/CenterNotification" },
+      "description": "Administrative platform notifications delivered to specific center admins."
+    },
+    "/super_ai_sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/SuperAiSession" },
+      "description": "Super Admin AI conversation sessions owned by the authenticated super_admin."
+    },
+    "/super_ai_sessions/{sessionId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/SuperAiMessage" },
+      "description": "Messages inside a Super Admin AI conversation session."
+    },
+    "/super_ai_action_logs/{actionId}": {
+      "schema": { "$ref": "#/entities/SuperAiActionLog" },
+      "description": "Append-only history of confirmed or cancelled Super Admin AI actions."
+    }
+  }
+}
